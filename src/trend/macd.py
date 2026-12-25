@@ -35,12 +35,14 @@ def macd(
     Returns
     -------
     MACDResult
-        Named result with .macd, .signal, .histogram attributes.
+        Named result with .macd, .signal, .histogram attributes. Warm-up bars (and
+        series shorter than the required history) are NaN; it never raises for
+        short input.
     """
     validate_period(fast_period, "fast_period")
     validate_period(slow_period, "slow_period")
     validate_period(signal_period, "signal_period")
-    close = validate_series(close, "close", min_length=slow_period)
+    close = validate_series(close, "close", min_length=0)
 
     ema_fast = close.ewm(span=fast_period, adjust=False, min_periods=fast_period).mean()
     ema_slow = close.ewm(span=slow_period, adjust=False, min_periods=slow_period).mean()

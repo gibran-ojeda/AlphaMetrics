@@ -1,7 +1,6 @@
 """Input validation for OHLCV data and indicator parameters."""
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 from core.precision import ensure_float64

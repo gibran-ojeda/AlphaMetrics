@@ -52,9 +52,9 @@ def ichimoku(
     validate_period(kijun_period, "kijun_period")
     validate_period(senkou_b_period, "senkou_b_period")
     validate_period(displacement, "displacement")
-    high = validate_series(high, "high")
-    low = validate_series(low, "low")
-    close = validate_series(close, "close")
+    high = validate_series(high, "high", min_length=0)
+    low = validate_series(low, "low", min_length=0)
+    close = validate_series(close, "close", min_length=0)
 
     tenkan = (high.rolling(tenkan_period).max() + low.rolling(tenkan_period).min()) / 2
     kijun = (high.rolling(kijun_period).max() + low.rolling(kijun_period).min()) / 2

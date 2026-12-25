@@ -104,12 +104,24 @@ class TestStochastic:
         # Fast %K has more valid values (less smoothing)
         assert fast.k.notna().sum() >= slow.k.notna().sum()
 
-    def test_zero_range(self):
+    def test_rango_cero_es_nan(self):
+        # mercado plano: sin rango no hay posición relativa (antes devolvía 0 = "sobreventa")
         n = 20
         s = pd.Series([50.0] * n)
-        result = stochastic(s, s, s, fastk_period=5)
-        valid = result.k.dropna()
-        assert (valid == 0.0).all()
+        for res in (stochastic(s, s, s, fastk_period=5), stochastic_fast(s, s, s, 5)):
+            assert res.k.isna().all() and res.d.isna().all()
+
+    def test_rango_cero_solo_en_su_ventana(self):
+        # tramo plano entre dos tramos con rango: NaN solo donde la ventana de 5 es plana
+        vals = [10.0, 11, 12, 13, 14] + [14.0] * 6 + [15.0, 16, 17]
+        s = pd.Series(vals)
+        k = stochastic_fast(s, s, s, fastk_period=5, fastd_period=1).k
+        assert k.iloc[4] == pytest.approx(100.0)
+        assert k.iloc[8:11].isna().all()  # ventanas 4..8, 5..9 y 6..10: planas
+        assert k.iloc[7] == pytest.approx(100.0) and k.iloc[11] == pytest.approx(100.0)
+        slow = stochastic(s, s, s, fastk_period=5, slowk_period=3, slowd_period=1).k
+        assert slow.iloc[8:13].isna().all()
+        assert slow.iloc[7] == pytest.approx(100.0) and slow.iloc[13] == pytest.approx(100.0)
 
 
 class TestIchimoku:

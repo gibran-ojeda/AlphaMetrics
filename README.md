@@ -10,12 +10,12 @@
 ![NumPy](https://img.shields.io/badge/NumPy-2.x-013243?logo=numpy&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-3.x-150458?logo=pandas&logoColor=white)
 ![SciPy](https://img.shields.io/badge/SciPy-1.17-8CAAE6?logo=scipy&logoColor=white)
-![tests](https://img.shields.io/badge/tests-125_passing-16a34a)
+![tests](https://img.shields.io/badge/tests-4487_passing-16a34a)
 ![mypy](https://img.shields.io/badge/mypy-strict-2a6db0)
 ![style](https://img.shields.io/badge/code_style-black-000000)
 ![lint](https://img.shields.io/badge/lint-ruff-D7FF64)
 
-**36 functions · 7 subpackages · no global state · no I/O · validated against TA-Lib**
+**218 public functions · 14 subpackages · 22 strategies · no global state · no I/O · validated against TA-Lib**
 
 </div>
 
@@ -31,6 +31,12 @@ AlphaMetrics is a self-contained calculation core: technical indicators, risk & 
 time-series models, option pricing, portfolio optimization and a long-only backtest engine, each a
 small, typed, side-effect-free function.
 
+Version **0.2.0** adds the intraday toolkit built in the DayTrading project: momentum oscillators,
+volume (delta / CVD, profiles, anchored VWAP), market structure (swings, BOS / CHoCH, FVG, order
+blocks, S/R), candle patterns, sessions, OHLCV resampling, bracket simulation with maker / taker
+costs, and a `strategies` package (contract, registry, runner and 22 well-known strategies as worked
+examples, with standard default parameters).
+
 ## 🎯 What it is / What it's NOT
 
 | ✅ What it **is** | ❌ What it's **NOT** |
@@ -43,7 +49,8 @@ small, typed, side-effect-free function.
 ## 🗺️ Architecture
 
 `core` provides the shared primitives (validation, return types, smoothing and float64 coercion)
-that every domain subpackage builds on. There is **no** cross-coupling between domains.
+that every domain subpackage builds on. Indicator subpackages only reuse each other's primitives
+(e.g. `structure` uses ATR); `systems` and `strategies` sit on top and compose them.
 
 ```mermaid
 flowchart TD
@@ -60,7 +67,13 @@ flowchart TD
     CORE --> RI["🛡️ risk<br/>sharpe · sortino · drawdown · var · cvar"]:::dom
     CORE --> ST["📊 stats<br/>returns · vol-models · correlation · regression · ARIMA/GARCH"]:::dom
     CORE --> QU["🎲 quant<br/>black-scholes · portfolio · capm · monte-carlo"]:::dom
-    CORE --> SY["🧪 systems<br/>backtest · sizing · stops · costs · walk-forward"]:::dom
+    CORE --> MO["⚡ momentum<br/>ppo · tsi · cci · mfi · stoch-rsi · connors · divergence"]:::dom
+    CORE --> VL["📦 volume<br/>delta / cvd · rvol · cmf · anchored vwap · volume profile"]:::dom
+    CORE --> SR["🏗️ structure<br/>swings · bos / choch · fvg · order blocks · pivots · s/r"]:::dom
+    CORE --> CA["🕯️ candles<br/>anatomy · heikin-ashi · patterns"]:::dom
+    CORE --> SE["🕒 sessions · intraday<br/>anchors · killzones · resample · htf align"]:::dom
+    CORE --> SY["🧪 systems<br/>backtest · brackets · sizing · stops · costs · walk-forward"]:::dom
+    SY --> STG["♟️ strategies<br/>contract · registry · runner · 22-strategy library"]:::dom
 
     classDef c fill:#8b5cf6,stroke:#fff,stroke-width:1px,color:#fff
     classDef dom fill:#1e293b,stroke:#475569,color:#e2e8f0
@@ -209,18 +222,25 @@ paths = gbm_paths(S0=100, mu=0.08, sigma=0.2, T=1.0, n_steps=252, n_paths=1000, 
 
 ## 📚 Function map
 
-Quick reference. Full formulas, edge cases and TA-Lib validation notes live in
-[`docs/AlphaMetrics.md`](docs/AlphaMetrics.md). Items marked `*` need the optional `stats`/`sklearn` extras.
+Quick reference (highlights). The complete inventory, with signatures, outputs and warm-up, is in
+[`docs/Reference.md`](docs/Reference.md); formulas, edge cases and TA-Lib validation notes of the
+original core live in [`docs/AlphaMetrics.md`](docs/AlphaMetrics.md). Items marked `*` need the optional `stats`/`sklearn` extras.
 
 | Subpackage | Public functions | Typical return |
 |---|---|---|
 | 🧱 **core** | `validate_ohlcv` · `validate_series` · `validate_period` · `ensure_float64` · `wilder_smooth` · `ema_smooth` | `pd.Series` / `pd.DataFrame` |
-| 📈 **trend** | `sma` · `ema` · `rsi` · `macd` · `stochastic` · `stochastic_fast` · `ichimoku` | `pd.Series` · `MACDResult` · `StochasticResult` · `IchimokuResult` |
-| 🌪️ **volatility** | `bollinger_bands` · `true_range` · `atr` · `adx` · `vwap` · `obv` · `adl` | `pd.Series` · `BollingerResult` · `ADXResult` |
+| 📈 **trend** | `sma` · `ema` · `wma` · `hma` · `dema` · `tema` · `vwma` · `zlema` · `kama` · `rsi` · `macd` · `stochastic` · `stochastic_fast` · `ichimoku` · `donchian` · `ma_ribbon` · `supertrend` · `psar` · `linreg` · `aroon` · `vortex` | `pd.Series` · `MACDResult` · `StochasticResult` · `IchimokuResult` · `SuperTrendResult` |
+| ⚡ **momentum** | `ppo` · `trix` · `tsi` · `roc` · `cmo` · `cci` · `mfi` · `williams_r` · `awesome_oscillator` · `stoch_rsi` · `connors_rsi` · `fisher_transform` · `ultimate_oscillator` · `crossover` · `crossunder` · `divergence` | `pd.Series` · `PpoResult` · `TsiResult` · `StochRsiResult` |
+| 🌪️ **volatility** | `bollinger_bands` · `true_range` · `atr` · `natr` · `atr_bands` · `adx` · `keltner` · `vwap` · `vwap_bands` · `obv` · `adl` · `squeeze` · `choppiness_index` · `efficiency_ratio` · `realized_volatility` · `parkinson` · `garman_klass` · `yang_zhang` · `volatility_regime` | `pd.Series` · `BollingerResult` · `ADXResult` · `KeltnerResult` · `SqueezeResult` |
+| 📦 **volume** | `volume_delta` · `cvd` · `rvol` · `volume_spike` · `cmf` · `force_index` · `ease_of_movement` · `anchored_vwap` · `volume_profile` · `session_volume_profile` · `high_volume_nodes` | `pd.Series` · `VolumeProfileResult` |
+| 🏗️ **structure** | `swing_points` · `fractals` · `zigzag` · `market_structure` · `liquidity_sweep` · `equal_highs/lows` · `fair_value_gaps` · `order_blocks` · `pivot_points` · `session_levels` · `initial_balance` · `fib_retracement` · `sr_levels` · `round_levels` · `range_breakout` · `retest` | `pd.Series` · `pd.DataFrame` |
+| 🕯️ **candles** | `heikin_ashi` · `body` · `upper_wick` · `lower_wick` · `engulfing` · `doji` · `hammer` · `shooting_star` · `pin_bar` · `morning_star` · `evening_star` · `inside_bar` · `outside_bar` | `pd.Series` · `pd.DataFrame` |
+| 🕒 **sessions** · **intraday** | `day_anchor` · `week_anchor` · `session_anchor` · `session_mask` · `KILLZONES` · `resample_ohlcv` · `align_htf` · `find_gaps` · `tf_to_minutes` | `pd.Series` · `pd.DataFrame` |
 | 🛡️ **risk** | `sharpe_ratio` · `sortino_ratio` · `max_drawdown` · `var_historical/parametric/monte_carlo` · `cvar_historical/parametric` | `float` · `DrawdownResult` |
-| 📊 **stats** | `simple_returns` · `log_returns` · `rolling/ewma/parkinson_volatility` · `correlation_matrix` · `simple_ols` · `fit_arima*` · `fit_garch*` · `auto_arima*` | `pd.Series` · `RegressionResult` · `ARIMAResult*` · `GARCHResult*` |
+| 📊 **stats** | `simple_returns` · `log_returns` · `rolling_zscore` · `half_life` · `rolling/ewma/parkinson_volatility` · `correlation_matrix` · `simple_ols` · `fit_arima*` · `fit_garch*` · `auto_arima*` | `pd.Series` · `RegressionResult` · `ARIMAResult*` · `GARCHResult*` |
 | 🎲 **quant** | `bs_price` · `bs_greeks` · `implied_vol` · `max_sharpe_portfolio` · `min_variance_portfolio` · `capm_beta` · `rolling_beta` · `gbm_paths` · `bootstrap_paths` | `float` · `BSResult` · `PortfolioResult` · `BetaResult` · `np.ndarray` |
-| 🧪 **systems** | `backtest_signals` · `TransactionCostModel` · `kelly_discrete/continuous` · `position_size` · `fixed_stop` · `trailing_stop` · `atr_stop` · `OrderSimulator` · `rolling/expanding_walk_forward` | `BacktestResult` · `StopResult` · `FillResult` · `float` |
+| 🧪 **systems** | `simulate_bracket(s)` · `make_levels` · `position_size_for_risk` · `compute_metrics` · `opening_range` · `chandelier_stop` · `backtest_signals` · `TransactionCostModel` · `kelly_discrete/continuous` · `position_size` · `fixed_stop` · `trailing_stop` · `atr_stop` · `OrderSimulator` · `rolling/expanding_walk_forward` | `BacktestResult` · `BracketResult` · `Metrics` · `StopResult` · `FillResult` · `float` |
+| ♟️ **strategies** | `run` · `catalog` · `list_strategies` · `Strategy` · `register` · `StrategyContext` · `evaluate_signals` · `make_signal` | JSON-serializable payload (`strategies/SCHEMA.md`) |
 
 ## 🎯 Numerical correctness
 
@@ -256,9 +276,11 @@ pip install -r requirements-dev.txt    # + dev tooling (pytest, black, ruff, myp
 ## Project layout & imports
 
 ```
-src/         core · trend · volatility · risk · stats · quant · systems   ← Sources Root
+src/         core · trend · momentum · volatility · volume · structure · candles
+             sessions · intraday · risk · stats · quant · systems · strategies
+             alphametrics (top-level re-exports)                          ← Sources Root
 tests/       pytest suite (mirrors src/), fixtures in conftest.py
-docs/        AlphaMetrics.md  (full reference)
+docs/        AlphaMetrics.md · Reference.md · Strategies.md
 ```
 
 `src/` is a **flat layout**: each subpackage is a top-level importable package. Import directly:
@@ -266,6 +288,22 @@ docs/        AlphaMetrics.md  (full reference)
 ```python
 from trend.sma import sma
 from risk.sharpe import sharpe_ratio
+```
+
+Every public function is also re-exported by the `alphametrics` convenience package:
+
+```python
+from alphametrics import atr, swing_points, simulate_bracket
+```
+
+Strategies run through `strategies.run` (see [`docs/Strategies.md`](docs/Strategies.md)):
+
+```python
+from strategies import StrategyContext, catalog, run
+
+ctx = StrategyContext(symbol="BTCUSDT", tf="5m", tick_size=0.1, base_1m=df_1m)
+payload = run("ema_ribbon_pullback", df_5m, {"rr": 2.5}, ctx, tail=500)
+[c["id"] for c in catalog()]
 ```
 
 > In PyCharm, mark `src/` as **Sources Root** (right-click → *Mark Directory as → Sources Root*) so the
@@ -289,7 +327,7 @@ pip install -e ".[stats]"      # or ".[sklearn]" / ".[all]"
 ## Running tests
 
 ```bash
-pytest                 # 125 tests across the 7 subpackages
+pytest                 # 4487 tests across the 14 subpackages
 ```
 
 ## Dev tooling
@@ -302,8 +340,10 @@ mypy src               # strict type checking
 
 ## Documentation
 
-Full reference (formulas, edge cases, Wilder-vs-EMA deep dive, TA-Lib validation)
-in [`docs/AlphaMetrics.md`](docs/AlphaMetrics.md).
+- [`docs/AlphaMetrics.md`](docs/AlphaMetrics.md): formulas, edge cases, Wilder-vs-EMA deep dive and
+  TA-Lib validation of the original core.
+- [`docs/Reference.md`](docs/Reference.md): full 0.2.0 API inventory (signature, output, warm-up).
+- [`docs/Strategies.md`](docs/Strategies.md): strategy contract, catalog, stops, costs and exits.
 
 ## License
 

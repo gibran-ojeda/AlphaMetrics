@@ -57,7 +57,7 @@ def bs_price(
         return max(S - K, 0.0) if option_type == "call" else max(K - S, 0.0)
     if sigma <= 0:
         df = np.exp(-r * T)
-        return max(S - K * df, 0.0) if option_type == "call" else max(K * df - S, 0.0)
+        return float(max(S - K * df, 0.0) if option_type == "call" else max(K * df - S, 0.0))
 
     d1 = (np.log(S / K) + (r + 0.5 * sigma**2) * T) / (sigma * np.sqrt(T))
     d2 = d1 - sigma * np.sqrt(T)
@@ -143,7 +143,9 @@ def implied_vol(
     float
         Implied volatility. NaN if no solution found.
     """
-    obj = lambda sigma: bs_price(S, K, T, r, sigma, option_type) - market_price
+    def obj(sigma: float) -> float:
+        return bs_price(S, K, T, r, sigma, option_type) - market_price
+
     try:
         return float(brentq(obj, 1e-6, 10.0, xtol=1e-10))
     except ValueError:

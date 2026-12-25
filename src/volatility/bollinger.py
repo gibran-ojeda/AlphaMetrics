@@ -37,7 +37,7 @@ def bollinger_bands(
         Named result with .upper, .middle, .lower, .pct_b, .bandwidth.
     """
     validate_period(period)
-    close = validate_series(close, "close", min_length=period)
+    close = validate_series(close, "close", min_length=0)
 
     middle = close.rolling(period).mean()
     std = close.rolling(period).std(ddof=0)  # Population std dev (TA-Lib compat)

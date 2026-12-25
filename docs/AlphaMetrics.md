@@ -1,5 +1,7 @@
 # AlphaMetrics — Documentacion del modulo
 
+> **Nota (0.2.0):** este documento describe en detalle el nucleo original (7 subpaquetes). El inventario completo de la version 0.2.0 (14 subpaquetes: se suman `momentum`, `volume`, `structure`, `candles`, `sessions`, `intraday` y `strategies`, y se amplian `trend`, `volatility`, `stats` y `systems`) esta en [`Reference.md`](Reference.md); el contrato y el catalogo de estrategias, en [`Strategies.md`](Strategies.md).
+
 **Libreria de analisis tecnico y finanzas cuantitativas** con 36 modulos organizados en 7 subpaquetes. Implementaciones puras en numpy/pandas con tipos de retorno inmutables (frozen dataclasses), validacion centralizada y correccion numerica validada contra TA-Lib donde aplica.
 
 **Librería pura — sin estado global, sin I/O, sin dependencias de `shared.config`.** Ningún archivo de `alphametrics/` lee de `.env`, base de datos, red ni disco. Las funciones reciben `pd.Series`/`pd.DataFrame` y retornan nuevas estructuras (`pd.Series`, frozen dataclasses, `float`). Los consumidores (`market_engine`, `scoring`, `outcome_tracker`) son responsables del I/O y de leer umbrales (RSI/ADX/BB) desde `settings`.

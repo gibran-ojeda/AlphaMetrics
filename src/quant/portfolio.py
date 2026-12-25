@@ -6,6 +6,7 @@ Edge cases:
 """
 from __future__ import annotations
 
+from typing import Any
 from dataclasses import dataclass
 
 import numpy as np
@@ -45,12 +46,12 @@ def max_sharpe_portfolio(
     mu = np.asarray(mu, dtype=np.float64)
     cov = np.asarray(cov, dtype=np.float64)
 
-    def neg_sharpe(w):
+    def neg_sharpe(w: Any) -> float:
         ret = w @ mu
         vol = np.sqrt(w @ cov @ w)
         if vol < 1e-12:
             return 1e10
-        return -(ret - rf) / vol
+        return float(-(ret - rf) / vol)
 
     result = minimize(
         neg_sharpe,
@@ -86,8 +87,8 @@ def min_variance_portfolio(
     n = cov.shape[0]
     cov = np.asarray(cov, dtype=np.float64)
 
-    def portfolio_vol(w):
-        return np.sqrt(w @ cov @ w)
+    def portfolio_vol(w: Any) -> float:
+        return float(np.sqrt(w @ cov @ w))
 
     result = minimize(
         portfolio_vol,

@@ -8,6 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from core.smoothing import true_range_values, wilder_recursion
 from core.validation import validate_series, validate_period
 
 
@@ -22,19 +23,21 @@ def true_range(high: pd.Series, low: pd.Series, close: pd.Series) -> pd.Series:
     Returns
     -------
     pd.Series
-        True Range. First value is NaN (no previous close).
+        True Range. The first bar uses ``high - low`` (no previous close). An empty
+        input yields an empty series.
     """
-    high = validate_series(high, "high")
-    low = validate_series(low, "low")
-    close = validate_series(close, "close")
+    high = validate_series(high, "high", min_length=0)
+    low = validate_series(low, "low", min_length=0)
+    close = validate_series(close, "close", min_length=0)
 
-    prev_close = close.shift(1)
-    tr = pd.concat(
-        [high - low, (high - prev_close).abs(), (low - prev_close).abs()],
-        axis=1,
-    ).max(axis=1)
-    tr.iloc[0] = high.iloc[0] - low.iloc[0]  # First bar: no prev close
-    return tr
+    if not (high.index.equals(close.index) and low.index.equals(close.index)):
+        raise ValueError("high, low and close must share the same index")
+    tr = true_range_values(
+        high.to_numpy(dtype=np.float64),
+        low.to_numpy(dtype=np.float64),
+        close.to_numpy(dtype=np.float64),
+    )
+    return pd.Series(tr, index=close.index)
 
 
 def atr(high: pd.Series, low: pd.Series, close: pd.Series, period: int = 14) -> pd.Series:
@@ -50,15 +53,17 @@ def atr(high: pd.Series, low: pd.Series, close: pd.Series, period: int = 14) -> 
     Returns
     -------
     pd.Series
-        ATR values. First ``period`` values are NaN.
+        ATR values. First ``period`` values are NaN; a series with ``len <= period``
+        yields an all-NaN series (it never raises).
     """
     validate_period(period)
     tr = true_range(high, low, close)
 
-    atr_vals = pd.Series(np.nan, index=close.index)
-    atr_vals.iloc[period] = tr.iloc[1 : period + 1].mean()
+    atr_arr = np.full(len(close), np.nan, dtype=np.float64)
+    if len(atr_arr) > period:
+        atr_arr[period] = tr.iloc[1 : period + 1].mean()
 
-    for i in range(period + 1, len(close)):
-        atr_vals.iloc[i] = (tr.iloc[i] + atr_vals.iloc[i - 1] * (period - 1)) / period
+        # Wilder recursion on ndarray (bit-exact with the element-wise formulation).
+        wilder_recursion(tr.to_numpy(dtype=np.float64), atr_arr, period + 1, period)
 
-    return atr_vals
+    return pd.Series(atr_arr, index=close.index)

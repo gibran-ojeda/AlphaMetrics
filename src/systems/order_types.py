@@ -6,6 +6,7 @@ are the primary edge case.
 """
 from __future__ import annotations
 
+from typing import Any
 from dataclasses import dataclass
 
 
@@ -18,7 +19,7 @@ class FillResult:
 class OrderSimulator:
     """Simulate order fills against OHLC bar data."""
 
-    def fill_market(self, bar: dict) -> FillResult:
+    def fill_market(self, bar: dict[str, Any]) -> FillResult:
         """Market order: fill at next bar open.
 
         Parameters
@@ -34,7 +35,7 @@ class OrderSimulator:
 
     def fill_limit(
         self,
-        bar: dict,
+        bar: dict[str, Any],
         limit_price: float,
         side: str = "buy",
     ) -> FillResult:
@@ -61,7 +62,7 @@ class OrderSimulator:
 
     def fill_stop(
         self,
-        bar: dict,
+        bar: dict[str, Any],
         stop_price: float,
         side: str = "sell",
     ) -> FillResult:
@@ -90,7 +91,7 @@ class OrderSimulator:
 
     def fill_stop_limit(
         self,
-        bar: dict,
+        bar: dict[str, Any],
         stop_price: float,
         limit_price: float,
         side: str = "sell",
