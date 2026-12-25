@@ -29,8 +29,9 @@ def ema(close: pd.Series, period: int = 20, sma_seed: bool = True) -> pd.Series:
     Returns
     -------
     pd.Series
-        EMA values.
+        EMA values. First ``period - 1`` values are NaN when ``sma_seed`` is True;
+        a series shorter than ``period`` yields an all-NaN series (never raises).
     """
     validate_period(period)
-    close = validate_series(close, "close", min_length=period)
+    close = validate_series(close, "close", min_length=0)
     return ema_smooth(close, period, sma_seed=sma_seed)

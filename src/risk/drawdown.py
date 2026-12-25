@@ -31,7 +31,6 @@ def max_drawdown(returns: pd.Series) -> DrawdownResult:
     trough_idx = dd.idxmin()
 
     # Peak date: last time wealth was at its max before the trough
-    peak_before_trough = peak.loc[:trough_idx]
     peak_idx = wealth.loc[:trough_idx].idxmax()
 
     # Recovery date: first time wealth returns to peak after trough

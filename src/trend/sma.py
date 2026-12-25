@@ -19,8 +19,9 @@ def sma(close: pd.Series, period: int = 20) -> pd.Series:
     Returns
     -------
     pd.Series
-        SMA values. First ``period - 1`` values are NaN.
+        SMA values. First ``period - 1`` values are NaN; a series shorter than
+        ``period`` yields an all-NaN series (it never raises).
     """
     validate_period(period)
-    close = validate_series(close, "close", min_length=period)
+    close = validate_series(close, "close", min_length=0)
     return close.rolling(window=period, min_periods=period).mean()

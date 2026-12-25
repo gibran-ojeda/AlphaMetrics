@@ -5,7 +5,7 @@ import pytest
 
 from systems.costs import TransactionCostModel, slippage_percentage, market_impact_sqroot
 from systems.stop_loss import fixed_stop, trailing_stop, atr_stop
-from systems.order_types import OrderSimulator, FillResult
+from systems.order_types import OrderSimulator
 from systems.position_sizing import kelly_discrete, kelly_continuous, position_size
 from systems.walk_forward import rolling_walk_forward, expanding_walk_forward
 from systems.backtest import backtest_signals

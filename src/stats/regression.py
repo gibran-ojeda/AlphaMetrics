@@ -5,6 +5,7 @@ For time series: check heteroscedasticity, autocorrelation, multicollinearity.
 """
 from __future__ import annotations
 
+from typing import Any
 from dataclasses import dataclass
 
 import numpy as np
@@ -47,7 +48,7 @@ def simple_ols(x: pd.Series, y: pd.Series) -> RegressionResult:
     )
 
 
-def ols_statsmodels(y: pd.Series, X: pd.DataFrame, hac_lags: int | None = None):
+def ols_statsmodels(y: pd.Series, X: pd.DataFrame, hac_lags: int | None = None) -> Any:
     """OLS regression with statsmodels (full diagnostics).
 
     Parameters

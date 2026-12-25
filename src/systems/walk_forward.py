@@ -6,7 +6,7 @@ Rolling windows adapt faster to regime changes than expanding windows.
 """
 from __future__ import annotations
 
-from typing import Generator
+from typing import Any, Generator
 
 import pandas as pd
 
@@ -17,7 +17,7 @@ def rolling_walk_forward(
     test_size: int = 63,
     step_size: int = 21,
     gap: int = 0,
-) -> Generator[tuple, None, None]:
+) -> Generator[tuple[Any, ...], None, None]:
     """Rolling window walk-forward validation.
 
     Parameters
@@ -55,7 +55,7 @@ def expanding_walk_forward(
     test_size: int = 63,
     step_size: int = 21,
     gap: int = 0,
-) -> Generator[tuple, None, None]:
+) -> Generator[tuple[Any, ...], None, None]:
     """Expanding window walk-forward validation.
 
     Parameters

@@ -101,4 +101,4 @@ def market_impact_sqroot(
     """
     if market_volume <= 0:
         return np.nan
-    return eta * sigma * np.sqrt(abs(order_qty) / market_volume)
+    return float(eta * sigma * np.sqrt(abs(order_qty) / market_volume))

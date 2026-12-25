@@ -51,7 +51,7 @@ def gbm_paths(
     Z = rng.standard_normal((n_steps, n_paths))
     log_rets = (mu - 0.5 * sigma**2) * dt + sigma * np.sqrt(dt) * Z
     log_paths = np.vstack([np.zeros(n_paths), np.cumsum(log_rets, axis=0)])
-    return S0 * np.exp(log_paths)
+    return np.asarray(S0 * np.exp(log_paths))
 
 
 def bootstrap_paths(

@@ -9,9 +9,9 @@ arch library convention: p = GARCH lags (sigma^2 terms), q = ARCH lags (epsilon^
 """
 from __future__ import annotations
 
+from typing import Any
 from dataclasses import dataclass
 
-import numpy as np
 import pandas as pd
 
 
@@ -20,13 +20,13 @@ class ARIMAResult:
     model: object
     aic: float
     bic: float
-    params: dict
+    params: dict[str, Any]
 
 
 @dataclass(frozen=True)
 class GARCHResult:
     model: object
-    params: dict
+    params: dict[str, Any]
     conditional_volatility: pd.Series
     converged: bool
 
@@ -72,7 +72,7 @@ def auto_arima(
     max_p: int = 5,
     max_q: int = 5,
     seasonal: bool = False,
-):
+) -> Any:
     """Auto ARIMA using Hyndman-Khandakar stepwise search.
 
     Parameters
